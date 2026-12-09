@@ -1,0 +1,31 @@
+##
+# This values yaml file provides sample override values to deploy
+# F5 NGINX Ingress Controller for HCL Commerce.
+#   - chart: nginx-ingress
+#   - chart version: 2.8.0
+#
+# To deploy F5 NGINX Ingress Controller using this sample values:
+# - The namespace does not need to be "f5-nginx". You can choose any namespace name you want.
+# - You can use a different nginx-ingress chart version if needed; a newer version is recommended when compatible with your environment.
+# 1. Deploy the chart using this sample values
+#    helm install f5-nginx oci://ghcr.io/nginx/charts/nginx-ingress \
+#      --version 2.8.0 -n f5-nginx --create-namespace -f f5-nginx-values.yaml
+# 2. Monitor deployment until all pods are healthy
+#    kubectl get pods -n f5-nginx
+#
+# IMPORTANT:
+# - ingress class name must be "f5-nginx" because this is the default ingress class
+#   name defined for F5 NGINX in the HCL Commerce Helm Chart.
+# - Using "f5-nginx" also helps migration scenarios by avoiding conflicts with
+#   existing ingress class names.
+# - More configuration options are available in the upstream nginx values.yaml.
+#   Add additional settings from that file into your own values.yaml based on
+#   your environment requirements:
+#   https://github.com/nginx/kubernetes-ingress/blob/main/charts/nginx-ingress/values.yaml
+##
+
+controller:
+  ingressClass:
+    name: f5-nginx
+    create: true
+    setAsDefaultIngress: false

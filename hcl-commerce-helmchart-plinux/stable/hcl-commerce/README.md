@@ -9,7 +9,7 @@ A complete HCL Commerce V9 environment compose with Auth environment and Live en
 
 Vault-Consul is a mandatory component that is used by default Certificate Agent to automatically issue certificates. It is also used by the Configuration Center to store environment-related data.
 
-Note: The 9.1.21.0 Helm Chart can only be used to deploy HCL Commerce 9.1.21.0 Docker containers. This version of the Helm Chart cannot be used to deploy previous versions of HCL Commerce containers due to the inclusion of non-root user support.
+Note: The 9.1.22.0 Helm Chart can only be used to deploy HCL Commerce 9.1.22.0 Docker containers. This version of the Helm Chart cannot be used to deploy previous versions of HCL Commerce containers due to the inclusion of non-root user support.
 
 ## Prerequisites
 1. You have a kubernetes cluster where you can deploy HCL Commerce. It could be on private or public cloud or even on a kubernetes cluster setup locally.
@@ -176,7 +176,6 @@ The following tables lists the configurable parameters of the hcl-commerce-helmc
 | `common.runAsNonRoot.migrateAssetsPvcFromRootToNonroot`        |  When upgrading your existing env from using root user to non-root user for the first time. Enable this option to update the ownership of the files and directories stored for assetsPVC. This option will trigger a pre-upgrade job to update the ownership. | `true`
 | `common.imagePullSecrets`        |  image pull secrets if docker registry requires authentication | `nil`
 | `common.imagePullPolicy`        |  image pull policy \[IfNotPresent\|Always\] | `IfNotPresent`
-| `common.serviceAccountName`        |  serviceAccount used for helm release  | `default`
 | `common.dataIngressEnabled`        |  flag to control is ingress is created for data platform services. Production environment must have it disabled to avoid security impact.  | `false`
 | `common.localStoreEnabled`        |  flag to enable local store specific ingress creation when deploying the migrated aurora type of store in transaction server.  | `false`
 | `common.timezone`        |  timezone in ICANN TZ format, such as "America/Toronto", to set in all commerce containers as environment variable "TZ". If not set or empty, 'GMT' will be used in all of containers by defualt.<br>CAUTION: changing the timzone will impact on some business logics, such as marketing web activity and promotion start and end date/time, as they are set to the commerce server time and won't auto update based on this timezone setting. It is recommended to keep it empty if your commerce is already on production and never set it explicitly previously. | `nil`
@@ -291,9 +290,6 @@ The name of the secret name which contains the credential for pulling images fro
 
 #### common.imagePullPolicy
 The policy to control when to pull docker images. Valid values are `IfNotPresent` and `Always`
-
-#### common.serviceAccountName
-The service account name which binds to the necessary roles to deploy commerce. `default` is used by default.
 
 #### common.dataIngressEnabled
 When dataIngressEnabled is set to true, it will create ingress to data platform services such as nifi, ingest and data query services for PD. You must keep it as false for production to avoid security impact. 

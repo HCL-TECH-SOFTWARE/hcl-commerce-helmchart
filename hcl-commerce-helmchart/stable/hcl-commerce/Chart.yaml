@@ -8,16 +8,16 @@ description: HCL Commerce Version 9 Helm Chart
 keywords:
   - HCL Commerce V9
 name: hcl-commerce
-version: 91.21.0
+version: 91.22.0
 kubeVersion: ">=1.16.0-0"
-appVersion: "9.1.21.0"
+appVersion: "9.1.22.0"
 dependencies:
   - name: zookeeper
     version: 13.8.7
     repository: https://charts.bitnami.com/bitnami
     condition: zookeeper.enabled
   - name: redis
-    version: 27.0.12
+    version: 28.2.0
     repository: https://charts.bitnami.com/bitnami
     condition: redis.enabled
     INDEX_LIMIT: 10

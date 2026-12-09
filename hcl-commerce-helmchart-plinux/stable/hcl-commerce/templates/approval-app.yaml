@@ -91,7 +91,7 @@ spec:
       {{- end }}
       {{- if $.Values.vaultconsul.enabled }}
       - name: vault-dependence-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
@@ -100,7 +100,7 @@ spec:
       {{- end }}
       {{- if $.Values.postgresql.enabled }}
       - name: postgresql-readiness-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
@@ -113,7 +113,7 @@ spec:
       {{- end }}
       containers:
       - name: approval-app
-        image: "{{ include "image.repo" . }}{{ .Values.approvalApp.image }}:{{ .Values.approvalApp.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" . "repository" .Values.approvalApp.repository) }}{{ .Values.approvalApp.image }}:{{ .Values.approvalApp.tag }}"
         {{- if .Values.common.imagePullPolicy }}
         imagePullPolicy: {{ .Values.common.imagePullPolicy }}
         {{- end }}

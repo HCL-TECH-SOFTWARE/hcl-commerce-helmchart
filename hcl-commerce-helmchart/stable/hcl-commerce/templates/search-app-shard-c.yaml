@@ -135,7 +135,7 @@ spec:
             mountPath: /data
       {{- end }}
       - name: search-dependence-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
@@ -184,7 +184,7 @@ spec:
       {{- end }}
       containers:
       - name: search-app-shard-c
-        image: "{{ include "image.repo" $ }}{{$.Values.searchAppMaster.image}}:{{ $.Values.searchAppMaster.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.searchAppMaster.repository) }}{{ $.Values.searchAppMaster.image }}:{{ $.Values.searchAppMaster.tag }}"
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}

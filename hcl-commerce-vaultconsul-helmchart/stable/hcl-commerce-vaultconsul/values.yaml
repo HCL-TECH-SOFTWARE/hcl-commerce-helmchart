@@ -100,7 +100,7 @@ vaultConsul:
   ## xlinux vault docker image repo, name and tag
   imageRepo: docker.io/
   vaultImageName: hashicorp/vault
-  vaultImageTag: 2.0.3
+  vaultImageTag: 2.1.0
 
   ## plinux vault docker image repo, name and tag
   #imageRepo: icr.io/ppc64le-oss/
@@ -314,7 +314,7 @@ vaultConsul:
 supportC:
   imageRepo: my-docker-registry.io:5000/
   image: commerce/supportcontainer
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   ## imagePullPolicy
   imagePullPolicy: IfNotPresent
   ## imagePullSecret

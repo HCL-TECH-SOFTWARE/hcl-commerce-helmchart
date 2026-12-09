@@ -135,7 +135,7 @@ spec:
       {{- end }}
       {{- if .Values.vaultconsul.enabled }}
       - name: vault-dependence-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if .Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
@@ -144,7 +144,7 @@ spec:
       {{- end }}
       {{- if $.Values.zookeeper.enabled }}
       - name: zookeeper-readiness-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
@@ -153,7 +153,7 @@ spec:
       {{- end }}
       {{- if $.Values.redis.enabled }}
       - name: redis-readiness-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
@@ -205,7 +205,7 @@ spec:
       {{- end }}
       containers:
       - name: nifi-app
-        image: "{{ include "image.repo" . }}{{ .Values.nifiApp.image }}:{{ .Values.nifiApp.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" . "repository" .Values.nifiApp.repository) }}{{ .Values.nifiApp.image }}:{{ .Values.nifiApp.tag }}"
         {{- if .Values.common.imagePullPolicy }}
         imagePullPolicy: {{ .Values.common.imagePullPolicy }}
         {{- end }}

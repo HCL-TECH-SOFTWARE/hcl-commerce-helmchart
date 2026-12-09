@@ -148,11 +148,18 @@ spec:
             mountPath: /data
       {{- end }}
       - name: search-dependence-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}
+        resources:
+          requests:
+            memory: 128Mi
+            cpu: 100m
+          limits:
+            memory: 128Mi
+            cpu: 100m
         args: ['serviceDepcheck', '-service_name','{{ $.Values.common.tenant }}{{ $.Values.common.environmentName }}live{{ $.Values.tsApp.name }}','-container_name','ts-app','-namespace',{{ $.Release.Namespace }},'-interval_time','20','-expect_during_time','600','-check_method','checkreadypod']
       volumes:
         - name: logs-sharing
@@ -199,7 +206,7 @@ spec:
       {{- end }}
       containers:
       - name: search-app-repeater
-        image: "{{ include "image.repo" $ }}{{$.Values.searchAppRepeater.image}}:{{ $.Values.searchAppRepeater.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.searchAppRepeater.repository) }}{{ $.Values.searchAppRepeater.image }}:{{ $.Values.searchAppRepeater.tag }}"
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}

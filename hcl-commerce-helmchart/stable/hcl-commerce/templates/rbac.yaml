@@ -1,4 +1,15 @@
 {{- if not .Values.common.serviceAccountName }}
+######################################################
+# Licensed Materials - Property of HCL Technologies
+#  HCL Commerce
+#  (C) Copyright HCL Technologies Limited 1996, 2026
+######################################################
+# Restricted Role for normal Commerce application pods
+# Following principle of least privilege:
+# - Read-only access to namespaces, services, pods, and pod logs
+# - Read-only access to secrets (pods can read TLS certs but cannot create/delete)
+# - No access to change ingresses (managed by hook jobs only)
+# - No Kubernetes API mutation permissions
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -17,6 +28,7 @@ metadata:
     helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "-" }}
     app.kubernetes.io/managed-by: {{ .Release.Service }}
 rules:
+  # Service discovery and pod inspection (read-only)
   - apiGroups: [""]
     resources:
     - namespaces
@@ -24,14 +36,12 @@ rules:
     - pods
     - pods/log
     verbs: ["get", "watch", "list"]
+  # Read-only access to secrets (needed to read TLS certificates)
+  # Note: Secret creation/deletion is restricted to privileged hook jobs
   - apiGroups: [""]
     resources:
     - secrets
-    verbs: ["get", "watch", "list", "create", "delete", "patch", "update"]
-  - apiGroups: ["networking.k8s.io"]
-    resources:
-    - ingresses
-    verbs: ["list", "delete"]
+    verbs: ["get", "watch", "list"]
   {{- if and (.Values.openshiftDeployment.enabled) ($.Values.openshiftDeployment.sccName) }}
   - apiGroups:
     - security.openshift.io 

@@ -152,20 +152,34 @@ spec:
       {{- end }}
       {{- if and $.Values.tsDb.enabled (eq $.Values.common.dbType "db2") }}
       - name: transaction-dependence-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}
+        resources:
+          requests:
+            memory: 128Mi
+            cpu: 100m
+          limits:
+            memory: 128Mi
+            cpu: 100m
         args: ['serviceDepcheck', '-service_name','{{ $.Values.common.tenant }}{{ $.Values.common.environmentName }}{{ $envType }}db','-container_name','{{ $.Values.common.tenant }}{{ $.Values.common.environmentName }}{{ $envType }}db','-namespace',{{ $.Release.Namespace }},'-interval_time','20','-expect_during_time','600','-check_method',"checklog@'.*DB2START\\s{1}processing\\s{1}was\\s{1}successful.*'"]
       {{- end }}
       {{- if $.Values.vaultconsul.enabled }}
       - name: vault-dependence-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}
+        resources:
+          requests:
+            memory: 128Mi
+            cpu: 100m
+          limits:
+            memory: 128Mi
+            cpu: 100m
         args: ['serviceDepcheck', '-service_name','vault-consul','-container_name','vault','-namespace',{{ $.Release.Namespace }},'-interval_time','10','-expect_during_time','120','-check_method','checkreadypod']
       {{- end }}
       {{- end }}
@@ -228,7 +242,7 @@ spec:
       {{- end }}
       containers:
       - name: ts-app
-        image: "{{ include "image.repo" $ }}{{ $.Values.tsApp.image }}:{{ $.Values.tsApp.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.tsApp.repository) }}{{ $.Values.tsApp.image }}:{{ $.Values.tsApp.tag }}"
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}
@@ -517,7 +531,7 @@ spec:
             mountPath: /SETUP/ldap/properties/vmm.properties
             subPath: ldap-vmm.properties
         {{- end }}
-        {{- if and (eq $envType "live") $.Values.tsApp.ldap.live.enabled $.Values.tsApp.ldap.auth.useConfigMapForVmmPropertiesFile }}
+        {{- if and (eq $envType "live") $.Values.tsApp.ldap.live.enabled $.Values.tsApp.ldap.live.useConfigMapForVmmPropertiesFile }}
           - name: commerce-ldap-config-live
             mountPath: /SETUP/ldap/properties/vmm.properties
             subPath: ldap-vmm.properties

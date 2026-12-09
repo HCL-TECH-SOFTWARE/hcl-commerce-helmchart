@@ -40,7 +40,7 @@ spec:
       hostNetwork: false
       hostPID: false
       hostIPC: false
-      serviceAccountName: {{ $.Values.common.serviceAccountName | default (printf "%s-commerce" $.Release.Name) }}
+      serviceAccountName: {{ $.Values.common.serviceAccountName | default (printf "%s-commerce-hooks" $.Release.Name) }}
       restartPolicy: Never
       {{- if include "image.pull.secret" $ }}
       imagePullSecrets:
@@ -49,7 +49,7 @@ spec:
       containers:
       {{- if or (and $.Values.ingress.enabled $.Values.ingress.ingressSecret.autoCreate) (and $.Values.gateway.enabled $.Values.gateway.gatewaySecret.autoCreate) }}
         - name: pre-install-job-createsecret-{{ $.Values.common.tenant | lower}}{{ $.Values.common.environmentName | lower}}{{ $envType }}-{{ randAlphaNum 10 | lower }}
-          image: {{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}
+          image: {{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}
           tty: true
           {{- if $.Values.common.imagePullPolicy }}
           imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
@@ -83,7 +83,7 @@ spec:
       {{- end -}}
       {{- if $.Values.createSampleConfig.enabled }}
         - name: pre-install-job-creatsampleconfig-{{ $.Values.common.tenant | lower}}{{ $.Values.common.environmentName | lower}}{{ $envType }}-{{ randAlphaNum 10 | lower }}
-          image: {{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}
+          image: {{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}
           tty: true
           {{- if $.Values.common.imagePullPolicy }}
           imagePullPolicy: {{ $.Values.common.imagePullPolicy }}

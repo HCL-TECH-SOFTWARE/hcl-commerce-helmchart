@@ -43,7 +43,7 @@ spec:
       hostNetwork: false
       hostPID: false
       hostIPC: false
-      serviceAccountName: {{ $.Values.common.serviceAccountName | default (printf "%s-commerce" $.Release.Name) }}
+      serviceAccountName: {{ $.Values.common.serviceAccountName | default (printf "%s-commerce-hooks" $.Release.Name) }}
       restartPolicy: Never
       containers:
         - name: pre-upgrade-ingress-cleanup-{{ $.Values.common.tenant | lower}}{{ $.Values.common.environmentName | lower}}{{ $envType }}-{{ randAlphaNum 10 | lower }}

@@ -103,11 +103,18 @@ spec:
         fsGroup: 1000
       initContainers:
       - name: transaction-web-dependence-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}
+        resources:
+          requests:
+            memory: 128Mi
+            cpu: 100m
+          limits:
+            memory: 128Mi
+            cpu: 100m
         args: ['serviceDepcheck', '-service_name','{{ $.Values.common.tenant }}{{ $.Values.common.environmentName }}{{ $envType }}{{ $.Values.tsApp.name }}','-container_name','ts-app','-namespace',{{ $.Release.Namespace }},'-interval_time','20','-expect_during_time','600','-check_method','checkreadypod']
       volumes:
         - name: logs-sharing
@@ -132,7 +139,7 @@ spec:
       {{- end }}
       containers:
       - name: ts-web
-        image: "{{ include "image.repo" $ }}{{ $.Values.tsWeb.image }}:{{ $.Values.tsWeb.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.tsWeb.repository) }}{{ $.Values.tsWeb.image }}:{{ $.Values.tsWeb.tag }}"
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}

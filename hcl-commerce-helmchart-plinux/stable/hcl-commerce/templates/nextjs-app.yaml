@@ -38,6 +38,7 @@ spec:
         prometheus.io/scrape: "true"
         prometheus.io/path: /api/metrics
         prometheus.io/port: "3343"
+        prometheus.io/scheme: https
         {{- end }}
       labels:
         app: HCL-Commerce
@@ -87,7 +88,7 @@ spec:
       {{- if $.Values.vaultconsul.enabled }}
       initContainers:
       - name: vault-dependence-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}
@@ -107,7 +108,7 @@ spec:
       {{- end }}
       containers:
       - name: nextjs-app
-        image: "{{ include "image.repo" $ }}{{ $.Values.nextjsApp.image }}:{{ $.Values.nextjsApp.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.nextjsApp.repository) }}{{ $.Values.nextjsApp.image }}:{{ $.Values.nextjsApp.tag }}"
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}
