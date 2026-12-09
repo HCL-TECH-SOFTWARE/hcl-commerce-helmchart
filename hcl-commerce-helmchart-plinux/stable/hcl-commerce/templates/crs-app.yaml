@@ -151,18 +151,25 @@ spec:
             mountPath: /data
       {{- end }}
       - name: ts-app-dependence-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}
         args: ['serviceDepcheck', '-service_name','{{ $.Values.common.tenant }}{{ $.Values.common.environmentName }}{{ $envType }}{{ $.Values.tsApp.name }}','-container_name','ts-app','-namespace',{{ $.Release.Namespace }},'-interval_time','20','-expect_during_time','600','-check_method','checkreadypod']
       - name: store-dependence-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}
+        resources:
+          requests:
+            memory: 128Mi
+            cpu: 100m
+          limits:
+            memory: 128Mi
+            cpu: 100m
         {{- if eq $.Values.common.searchEngine "elastic" }}
         args: ['serviceDepcheck', '-service_name','{{ $.Values.common.tenant }}{{ $.Values.common.environmentName }}{{ $envType }}{{ $.Values.queryApp.name }}','-container_name','query-app','-namespace',{{ $.Release.Namespace }},'-interval_time','20','-expect_during_time','600','-check_method','checkreadypod']
         {{- else }}
@@ -215,7 +222,7 @@ spec:
       {{- end }}
       containers:
       - name: crs-app
-        image: "{{ include "image.repo" $ }}{{ $.Values.crsApp.image }}:{{ $.Values.crsApp.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.crsApp.repository) }}{{ $.Values.crsApp.image }}:{{ $.Values.crsApp.tag }}"
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}

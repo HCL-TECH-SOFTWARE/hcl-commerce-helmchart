@@ -81,7 +81,7 @@ spec:
       {{- if $.Values.vaultconsul.enabled }}
       initContainers:
       - name: vault-dependence-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
@@ -102,7 +102,7 @@ spec:
       {{- end }}
       containers:
       - name: tooling-web
-        image: "{{ include "image.repo" . }}{{ .Values.toolingWeb.image }}:{{ .Values.toolingWeb.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" . "repository" .Values.toolingWeb.repository) }}{{ .Values.toolingWeb.image }}:{{ .Values.toolingWeb.tag }}"
         {{- if .Values.common.imagePullPolicy }}
         imagePullPolicy: {{ .Values.common.imagePullPolicy }}
         {{- end }}

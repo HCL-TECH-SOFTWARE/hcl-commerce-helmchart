@@ -4,16 +4,24 @@
 {{- $envName := $.Values.common.environmentName -}}
 {{- $gatewayClassName := tpl ((default $.Values.gateway.gatewayClassName $.Values.gateway.gatewayClass.name) | toString) $ -}}
 {{- $existingGatewayClass := lookup "gateway.networking.k8s.io/v1" "GatewayClass" "" $gatewayClassName -}}
+{{- $gcOwnerName := "" -}}
+{{- $gcOwnerNamespace := "" -}}
+{{- if $existingGatewayClass -}}
+{{- $gcOwnerName = index (default dict $existingGatewayClass.metadata.annotations) "meta.helm.sh/release-name" | default "" -}}
+{{- $gcOwnerNamespace = index (default dict $existingGatewayClass.metadata.annotations) "meta.helm.sh/release-namespace" | default "" -}}
+{{- end -}}
 ######################################################
 # Licensed Materials - Property of HCL Technologies
 #  HCL Commerce
 #  (C) Copyright HCL Technologies Limited 1996, 2026
 ######################################################
-{{- if and $.Values.gateway.gatewayClass.create (not $existingGatewayClass) }}
+{{- if and $.Values.gateway.gatewayClass.create (or (not $existingGatewayClass) (and (eq $gcOwnerName $.Release.Name) (eq $gcOwnerNamespace $.Release.Namespace))) }}
 apiVersion: gateway.networking.k8s.io/v1
 kind: GatewayClass
 metadata:
   name: {{ $gatewayClassName }}
+  annotations:
+    helm.sh/resource-policy: keep
   labels:
     app: HCL-Commerce
     chart: {{ $.Chart.Name }}-{{ $.Chart.Version | replace "+" "-" }}

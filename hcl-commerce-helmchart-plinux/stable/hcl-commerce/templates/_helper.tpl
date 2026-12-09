@@ -33,6 +33,26 @@ Image Repository
 {{- end -}}
 
 {{/*
+Image Repository with per-component override
+*/}}
+{{- define "image.repo.by.component" -}}
+{{- $root := .root -}}
+{{- $repo := default "" .repository -}}
+{{- if not $repo -}}
+{{- if $root.Values.global.sofySolutionContext -}}
+{{- $repo = $root.Values.global.hclImageRegistry -}}
+{{- else -}}
+{{- $repo = $root.Values.common.imageRepo -}}
+{{- end -}}
+{{- end -}}
+{{- if hasSuffix "/" $repo -}}
+{{ print $repo }}
+{{- else -}}
+{{ printf "%s/" $repo }}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Image Pull Secret
 */}}
 {{- define "image.pull.secret" -}}

@@ -38,6 +38,7 @@ spec:
         prometheus.io/scrape: "true"
         prometheus.io/path: actuator/prometheus
         prometheus.io/port: "19443"
+        prometheus.io/scheme: https
         {{- end }}
       labels:
         app: HCL-Commerce
@@ -109,11 +110,18 @@ spec:
             mountPath: /data
       {{- end }}
       - name: orchestration-dependence-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         tty: true
         {{- end }}
+        resources:
+          requests:
+            memory: 128Mi
+            cpu: 100m
+          limits:
+            memory: 128Mi
+            cpu: 100m
         {{- if eq $envType "auth" }}
         args: ['serviceDepcheck', '-service_name',{{ $.Values.common.tenant }}{{ $.Values.common.environmentName}}{{ $envType }}{{$.Values.searchAppMaster.name}}, '-container_name','search-app-master','-namespace',{{ $.Release.Namespace }},'-interval_time','20','-expect_during_time','600','-check_method','checkreadypod']
         {{- end }}
@@ -138,7 +146,7 @@ spec:
       {{- end }}
       containers:
       - name: orchestration-app
-        image: "{{ include "image.repo" $ }}{{ $.Values.orchestrationApp.image }}:{{ $.Values.orchestrationApp.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.orchestrationApp.repository) }}{{ $.Values.orchestrationApp.image }}:{{ $.Values.orchestrationApp.tag }}"
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}

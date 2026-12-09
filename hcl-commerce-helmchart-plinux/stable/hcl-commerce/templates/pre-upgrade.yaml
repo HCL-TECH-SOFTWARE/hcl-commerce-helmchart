@@ -41,7 +41,7 @@ spec:
       hostNetwork: false
       hostPID: false
       hostIPC: false
-      serviceAccountName: {{ $.Values.common.serviceAccountName | default (printf "%s-commerce" $.Release.Name) }}
+      serviceAccountName: {{ $.Values.common.serviceAccountName | default (printf "%s-commerce-hooks" $.Release.Name) }}
       restartPolicy: Never
       volumes:
         - name: {{ $.Values.common.tenant }}{{ $.Values.common.environmentName}}{{ $envType }}-assets-volume

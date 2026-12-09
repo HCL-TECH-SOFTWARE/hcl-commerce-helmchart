@@ -89,7 +89,7 @@ spec:
             {{- end }}
       initContainers:
       - name: pre-load-db-data
-        image: "{{ include "image.repo" $ }}{{ $.Values.tsDb.image }}:{{ $.Values.tsDb.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.tsDb.repository) }}{{ $.Values.tsDb.image }}:{{ $.Values.tsDb.tag }}"
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}
@@ -107,7 +107,7 @@ spec:
       {{- end }}
       containers:
       - name: {{ $.Values.common.tenant }}{{ $.Values.common.environmentName}}{{ $envType }}db
-        image: {{ include "image.repo" $ }}{{ $.Values.tsDb.image }}:{{ $.Values.tsDb.tag }}
+        image: {{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.tsDb.repository) }}{{ $.Values.tsDb.image }}:{{ $.Values.tsDb.tag }}
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}

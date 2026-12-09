@@ -24,7 +24,7 @@
 #  Starting from HCL Commerce version 9.1.21.0, xLinux customers must build the zookeeper Bitnami Docker image themselves.
 #  Follow the instructions in the Knowledge Center to build the image,
 #   then update zookeeper IMAGE to reference the custom-built image.
-#  The certified version is Bitnami zookeeper 3.9.5-debian-12-r0 for 9.1.21.0.
+#  The certified version is Bitnami zookeeper 3.9.5-debian-12-r0 for 9.1.22.0.
 ##
 # As of August 28, 2025, the Bitnami public catalog will change to a new repository and move older releases to a legacy repository. Please download Build your own Bitnami images to your own Docker repository and update image registry, repository accordingly.
 ##

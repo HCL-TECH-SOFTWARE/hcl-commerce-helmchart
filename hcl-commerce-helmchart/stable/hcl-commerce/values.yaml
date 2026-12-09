@@ -53,7 +53,7 @@ zookeeper:
 ## CAUTION: MAJOR CHANGE IN COMMERCE 9.1.21.0+ for xlinux zookeeper:
 ## Starting from HCL Commerce version 9.1.21.0, xLinux customers must build the Zookeeper Bitnami Docker image themselves.
 ## Follow the instructions in the Knowledge Center to build the image,then update Zookeeper IMAGE to reference the custom-built image.
-## The certified version is Bitnami zookeeper 3.9.5-debian-12-r0 for 9.1.21.0.
+## The certified version is Bitnami zookeeper 3.9.5-debian-12-r0 for 9.1.22.0.
 
   enabled: false
   image:
@@ -88,7 +88,7 @@ zookeeper:
 ## CAUTION: MAJOR CHANGE IN COMMERCE 9.1.20.0+ for xlinux redis:
 ##  Starting from HCL Commerce version 9.1.20.0, xLinux customers must build the Redis Bitnami Docker image themselves.
 ##  Follow the instructions in the Knowledge Center to build the image,then update REDIS IMAGE to reference the custom-built image.
-##  The certified version is Bitnami Redis 8.8.0-debian-12-r3 for 9.1.21.0.
+##  The certified version is Bitnami Redis 8.10.1-debian-12-r1 for 9.1.22.0.
 ##
 redis:
   enabled: false
@@ -99,7 +99,7 @@ redis:
   image:
     registry: yourdocker.io
     repository: bitnami/redis
-    tag: 8.8.0-debian-12-r3
+    tag: 8.10.1-debian-12-r1
     pullPolicy: IfNotPresent
   global:
     security:
@@ -207,7 +207,7 @@ license: not_accepted
 ## Common configuration for all component Docker
 common:
   ## HCL Commerce Production Information
-  productVersion: 9.1.21.0
+  productVersion: 9.1.22.0
 
   ## If specified it will add an environment variable to all the containers to specify the timezone to use
   ## in the format of: America/Toronto by following the ICANN TZ Database.
@@ -306,6 +306,8 @@ common:
   imagePullPolicy: IfNotPresent
 
   ## Specify service account
+  ## Not used for now since by default the helm chart will create two service accounts to be used by the deployment
+  ## But can be used to specify a service account for all commerce pods if you need
   #serviceAccountName: default
 
   ## dataIngressEnabled has been deprecated and removed in hcl-commerce helm chart version 2.1.4
@@ -1165,8 +1167,11 @@ tsDb:
   ## Please see https://help.hcltechsw.com/commerce/9.1.0/install/tasks/tiginstalldb2overview.html for details
   enabled: true
   name: ts-db
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/ts-db
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   resources:
     requests:
       memory: 6144Mi
@@ -1222,8 +1227,11 @@ tsDb:
 tsApp:
   name: ts-app
   replica: 1
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/ts-app
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   resources:
     requests:
       memory: 5120Mi
@@ -1309,6 +1317,9 @@ tsApp:
 
 searchAppMaster:
   name: search-app-master
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/search-app
   ## CAUTION: MAJOR UPDATE IN COMMERCE 9.1.18.0+ SOLR-BASED SEARCH
   ## Starting from version 9.1.18.0, Solr-based search updates the Solr version from 7.3.0 to 9.7.0
@@ -1446,6 +1457,9 @@ searchAppMaster:
     
 searchAppRepeater:
   name: search-app-repeater
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/search-app
   ## CAUTION: MAJOR UPDATE IN COMMERCE 9.1.18.0+ SOLR-BASED SEARCH
   ## Starting from version 9.1.18.0, Solr-based search updates the Solr version from 7.3.0 to 9.7.0
@@ -1517,6 +1531,30 @@ searchAppRepeater:
 searchAppSlave:
   name: search-app-slave
   replica: 1
+  ## Pod startup, scaling, and termination ordering for Solr search slaves.
+  ## Introduced in 9.1.22.0.
+  ## Valid values:
+  ##   OrderedReady: (Default) Launches pods sequentially (0 to N-1) and terminates in reverse.
+  ##                 Preserves compatibility with existing StatefulSets from earlier chart versions.
+  ##   Parallel:     Opt-in for concurrent startup, scaling, and termination without waiting
+  ##                 for prior pods to become Running and Ready.
+  ##
+  ## Operational & Upgrade Notes:
+  ## - Immutability: This field is immutable in Kubernetes. Retain your deployed policy in
+  ##   environment values during standard Helm upgrades (e.g., releases already using Parallel
+  ##   must explicitly set `searchAppSlave.podManagementPolicy: Parallel`).
+  ## - Changing Policies: Switching an existing release requires a planned StatefulSet recreation,
+  ##   not an in-place Helm upgrade:
+  ##     1. Back up data and verify PersistentVolumeClaim (PVC) retention policies.
+  ##     2. Orphan existing pods: `kubectl delete sts <name> -n <namespace> --cascade=orphan`
+  ##     3. Run the Helm upgrade to recreate the StatefulSet, then verify pod adoption and PVC reuse.
+  ## - Rolling Updates: Governed separately by the StatefulSet `updateStrategy`.
+  ## - Capacity Planning: At high replica counts with `Parallel`, verify repeater and storage
+  ##   throughput as all slaves may sync simultaneously.
+  podManagementPolicy: OrderedReady
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/search-app
   ## CAUTION: MAJOR UPDATE IN COMMERCE 9.1.18.0+ SOLR-BASED SEARCH
   ## Starting from version 9.1.18.0, Solr-based search updates the Solr version from 7.3.0 to 9.7.0
@@ -1586,8 +1624,11 @@ searchAppSlave:
 orchestrationApp:
   enabled: false
   name: orchestration-app
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/orchestration-app
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   replica:
     auth: 1
     live: 1
@@ -1637,8 +1678,11 @@ orchestrationApp:
 tsWeb:
   name: ts-web
   replica: 1
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/ts-web
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   resources:
     requests:
       memory: 2048Mi
@@ -1661,8 +1705,11 @@ tsWeb:
 toolingWeb:
   name: tooling-web
   replica: 1
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/tooling-web
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   resources:
     requests:
       memory: 2048Mi
@@ -1688,8 +1735,11 @@ storeWeb:
   enabled: true
   name: store-web
   replica: 1
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/store-web
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   resources:
     requests:
       memory: 2048Mi
@@ -1715,8 +1765,11 @@ nextjsApp:
   name: nextjs-app
   enabled: true
   replica: 1
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/nextjs-store-app
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   ## for nextjs, nodeInstanceNumber decides how many Node process can be run by Node.js cluster API on vault.
   ## you can specify nodeInstanceNumber on vault, path: TENANT/ENVIRONMENT/nodeInstanceNumber/nextjs-app
   ## if nodeInstanceNumber is not specified on valut, the limits cpu will be used
@@ -1746,8 +1799,11 @@ nextjsApp:
 crsApp:
   enabled: true
   name: crs-app
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/crs-app
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   replica: 1
   resources:
     requests:
@@ -1793,8 +1849,11 @@ crsApp:
 xcApp:
   enabled: true
   name: xc-app
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/xc-app
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   replica: 1
   resources:
     requests:
@@ -1839,8 +1898,11 @@ xcApp:
 
 nifiApp:
   name: nifi-app
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/search-nifi-app
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   replica: 1
   resources:
     requests:
@@ -1892,8 +1954,11 @@ nifiApp:
 
 registryApp:
   name: registry-app
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/search-registry-app
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   resources:
     requests:
       memory: 2048Mi
@@ -1923,8 +1988,11 @@ registryApp:
 
 ingestApp:
   name: ingest-app
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/search-ingest-app
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   replica: 1
   resources:
     requests:
@@ -1965,8 +2033,11 @@ ingestApp:
 
 queryApp:
   name: query-app
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/search-query-app
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   replica:
     auth: 1
     live: 1
@@ -2036,8 +2107,11 @@ cacheApp:
   name: cache-app
   enabled: false
   replica: 1
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/cache-app
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   resources:
     requests:
       memory: 2048Mi
@@ -2063,8 +2137,11 @@ graphqlApp:
   name: graphql-app
   enabled: true
   replica: 1
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/graphql-app
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   resources:
     requests:
       memory: 2048Mi
@@ -2089,8 +2166,11 @@ mustgatherApp:
   name: mustgather-app
   enabled: false
   replica: 1
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/mustgather-app
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   resources:
     requests:
       memory: 4096Mi
@@ -2113,8 +2193,11 @@ mustgatherApp:
 tsUtils:
   enabled: false
   name: ts-utils
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/ts-utils
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   resources:
     requests:
       memory: 4096Mi
@@ -2148,8 +2231,11 @@ tsUtils:
 approvalApp:
   enabled: false
   name: approval-app
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/approval-app
-  tag: 9.1.21.0
+  tag: 9.1.22.0
   resources:
     requests:
       memory: 2048Mi
@@ -2186,8 +2272,11 @@ approvalApp:
       spring.flyway.default-schema=hclcom
 
 supportC:
+  ## By default, imageRepo under common section will be used for the image repository
+  ## Overwrite the common image repository value below with <docker_registry_domain>[:port]/ format
+  repository: ""
   image: commerce/supportcontainer
-  tag: 9.1.21.0
+  tag: 9.1.22.0
 
 ## Specify the Docker image for Helm test. centos:latest is the default Docker image that is used for Helm test.
 test:

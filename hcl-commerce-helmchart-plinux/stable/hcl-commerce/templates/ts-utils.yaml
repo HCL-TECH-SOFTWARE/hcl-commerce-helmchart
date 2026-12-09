@@ -172,7 +172,7 @@ spec:
       {{- end }}
       containers:
       - name: ts-utils
-        image: "{{ include "image.repo" $ }}{{ $.Values.tsUtils.image }}:{{ $.Values.tsUtils.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.tsUtils.repository) }}{{ $.Values.tsUtils.image }}:{{ $.Values.tsUtils.tag }}"
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}
@@ -311,7 +311,7 @@ spec:
             mountPath: /SETUP/ldap/properties/vmm.properties
             subPath: ldap-vmm.properties
         {{- end }}
-        {{- if and (eq $envType "live") $.Values.tsApp.ldap.live.enabled $.Values.tsApp.ldap.auth.useConfigMapForVmmPropertiesFile }}
+        {{- if and (eq $envType "live") $.Values.tsApp.ldap.live.enabled $.Values.tsApp.ldap.live.useConfigMapForVmmPropertiesFile }}
           - name: commerce-ldap-config-live
             mountPath: /SETUP/ldap/properties/vmm.properties
             subPath: ldap-vmm.properties

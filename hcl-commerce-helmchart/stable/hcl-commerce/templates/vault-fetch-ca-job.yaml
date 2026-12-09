@@ -26,7 +26,7 @@ spec:
       affinity:
       {{- include "nodeaffinity" $ | indent 6 }}
       restartPolicy: Never
-      serviceAccountName: {{ $.Values.common.serviceAccountName | default (printf "%s-commerce" $.Release.Name) }}
+      serviceAccountName: {{ $.Values.common.serviceAccountName | default (printf "%s-commerce-hooks" $.Release.Name) }}
       containers:
         - name: fetch-vault-ca
           image: bitnami/kubectl:latest

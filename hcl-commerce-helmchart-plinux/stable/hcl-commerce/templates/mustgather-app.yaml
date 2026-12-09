@@ -82,7 +82,7 @@ spec:
       {{- if $.Values.vaultconsul.enabled }}
       initContainers:
       - name: vault-dependence-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}
@@ -109,7 +109,7 @@ spec:
       {{- end }}
       containers:
       - name: mustgather-app
-        image: "{{ include "image.repo" . }}{{ .Values.mustgatherApp.image }}:{{ .Values.mustgatherApp.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" . "repository" .Values.mustgatherApp.repository) }}{{ .Values.mustgatherApp.image }}:{{ .Values.mustgatherApp.tag }}"
         {{- if .Values.common.imagePullPolicy }}
         imagePullPolicy: {{ .Values.common.imagePullPolicy }}
         {{- end }}

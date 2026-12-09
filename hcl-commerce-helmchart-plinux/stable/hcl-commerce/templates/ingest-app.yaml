@@ -133,7 +133,7 @@ spec:
       {{- end }}
       {{- if $.Values.vaultconsul.enabled }}
       - name: vault-dependence-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
@@ -142,7 +142,7 @@ spec:
       {{- end }}
       {{- if $.Values.zookeeper.enabled }}
       - name: zookeeper-readiness-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
@@ -151,7 +151,7 @@ spec:
       {{- end }}
       {{- if $.Values.redis.enabled }}
       - name: redis-readiness-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
@@ -187,7 +187,7 @@ spec:
       {{- end }}
       containers:
       - name: ingest-app
-        image: "{{ include "image.repo" . }}{{ .Values.ingestApp.image }}:{{ .Values.ingestApp.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" . "repository" .Values.ingestApp.repository) }}{{ .Values.ingestApp.image }}:{{ .Values.ingestApp.tag }}"
         {{- if .Values.common.imagePullPolicy }}
         imagePullPolicy: {{ .Values.common.imagePullPolicy }}
         {{- end }}

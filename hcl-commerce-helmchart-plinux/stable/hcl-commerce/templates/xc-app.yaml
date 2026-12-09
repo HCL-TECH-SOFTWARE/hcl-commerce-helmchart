@@ -186,7 +186,7 @@ spec:
       {{- end }}
       containers:
       - name: xc-app
-        image: "{{ include "image.repo" $ }}{{$.Values.xcApp.image}}:{{ $.Values.xcApp.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.xcApp.repository) }}{{ $.Values.xcApp.image }}:{{ $.Values.xcApp.tag }}"
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}

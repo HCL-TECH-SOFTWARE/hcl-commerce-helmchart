@@ -116,7 +116,7 @@ spec:
       {{- end }}
       {{- if $.Values.vaultconsul.enabled }}
       - name: vault-dependence-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
@@ -125,7 +125,7 @@ spec:
       {{- end }}
       {{- if $.Values.redis.enabled }}
       - name: redis-readiness-check
-        image: "{{ include "image.repo" $ }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.supportC.repository) }}{{ $.Values.supportC.image }}:{{ $.Values.supportC.tag }}"
         tty: true
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
@@ -134,7 +134,7 @@ spec:
       {{- end }}
       containers:
       - name: cache-app
-        image: "{{ include "image.repo" $ }}{{ $.Values.cacheApp.image }}:{{ $.Values.cacheApp.tag }}"
+        image: "{{ include "image.repo.by.component" (dict "root" $ "repository" $.Values.cacheApp.repository) }}{{ $.Values.cacheApp.image }}:{{ $.Values.cacheApp.tag }}"
         {{- if $.Values.common.imagePullPolicy }}
         imagePullPolicy: {{ $.Values.common.imagePullPolicy }}
         {{- end }}
